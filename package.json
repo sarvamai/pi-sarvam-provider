@@ -1,0 +1,56 @@
+{
+  "name": "@sarvamai/pi-provider",
+  "version": "0.1.0",
+  "description": "Sarvam AI model provider for Pi: Sarvam 105B and open-weight models served from India on Sarvam's Token Factory",
+  "type": "module",
+  "license": "MIT",
+  "author": "Sarvam AI",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-extension",
+    "sarvam",
+    "sarvam-ai",
+    "provider",
+    "llm",
+    "india"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sarvamai/pi-sarvam-provider.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sarvamai/pi-sarvam-provider/issues"
+  },
+  "homepage": "https://github.com/sarvamai/pi-sarvam-provider#readme",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --exclude '**/*.live.test.ts'",
+    "test:live": "vitest run test/provider.live.test.ts"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@types/node": "^24.19.5",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}
