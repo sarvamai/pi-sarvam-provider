@@ -135,7 +135,8 @@ const SEEDS: readonly Seed[] = [
 		thinkingLevelMap: LEVELS.gemma,
 		cost: inr(35, 90, 10),
 		// Gemma 4 keeps its prompt cache per replica: the same `x-session-affinity` on every turn
-		// routes a session to one replica. It rejects `prompt_cache_key` (400), so never send it.
+		// routes a session to one replica. `prompt_cache_key` does not route it to the same replica
+		// (no better than sending nothing), so it is not sent.
 		compat: {
 			sendSessionAffinityHeaders: true,
 			sessionAffinityFormat: "openai-nosession",

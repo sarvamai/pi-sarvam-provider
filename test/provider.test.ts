@@ -187,7 +187,7 @@ describe("chat requests", () => {
 		expect(JSON.parse(JSON.stringify(payload))).not.toHaveProperty("prompt_cache_key");
 	});
 
-	it("never sends prompt_cache_key to Gemma 4, which rejects it, even with long cache retention", async () => {
+	it("never sends prompt_cache_key to Gemma 4, which caches by session affinity, even with long cache retention", async () => {
 		const fetch = serveCompletion();
 		const model = seedModels().find((entry) => entry.id === "gemma4");
 		if (!model) throw new Error("missing gemma4");

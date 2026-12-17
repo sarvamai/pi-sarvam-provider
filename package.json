@@ -23,6 +23,9 @@
     "url": "https://github.com/sarvamai/pi-sarvam-provider/issues"
   },
   "homepage": "https://github.com/sarvamai/pi-sarvam-provider#readme",
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=22.19.0"
   },

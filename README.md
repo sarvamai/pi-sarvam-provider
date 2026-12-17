@@ -56,7 +56,8 @@ pi --model sarvam/glm5.3 "Summarise this repository"
 Pi sends the level as `reasoning_effort`, and `off` sends `none`. A level a model does not accept is not offered;
 Pi moves to the nearest one it does (Pi's default, `medium`, becomes `high` on the models without it).
 
-- GLM 5.3 and GLM 5.3 Flash always reason, so they have no `off`.
+- GLM 5.3 and GLM 5.3 Flash always reason, so they have no `off`. At `max`, GLM 5.3 can spend the whole output cap
+  on reasoning and return no answer; Pi's default (`medium`, sent as `high`) avoids that.
 - Qwen 3.8 27B reasons unless thinking is off; it has no effort levels, so its one "on" level is `high`.
 - Gemma 4 reasons only when a level is set; choose `off` for direct answers.
 - Every request carries a 32,768-token output cap. Reasoning counts toward it.
