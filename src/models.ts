@@ -5,9 +5,11 @@ export const PROVIDER_NAME = "Sarvam AI";
 export const DEFAULT_BASE_URL = "https://api.sarvam.ai/v2";
 
 /**
- * `GET /v2/models` publishes no output cap. 32,768 tokens is accepted by every serverless chat
- * model and stays well inside each window. Pi sends it on every request, which matters because
- * Sarvam's own defaults are small (`glm5.3` defaults to 2,048, and reasoning counts toward it).
+ * `GET /v2/models` publishes no output cap. A catalog model sends its full output limit (models.dev,
+ * checked 2026-12-17), so long reasoning is not cut off before the answer; Pi lowers it to fit the
+ * window when the prompt is long. Sarvam's own defaults are small (`glm5.3` defaults to 2,048, and
+ * reasoning counts toward it), so a cap is always sent. A model the catalog does not describe gets
+ * a quarter of its window, at most this value.
  */
 export const DEFAULT_MAX_TOKENS = 32_768;
 
@@ -60,6 +62,7 @@ interface Seed {
 	name: string;
 	image: boolean;
 	contextWindow: number;
+	maxTokens: number;
 	thinkingLevelMap: ThinkingLevelMap;
 	cost: SarvamModel["cost"];
 	compat?: SarvamModel["compat"];
@@ -76,6 +79,7 @@ const SEEDS: readonly Seed[] = [
 		name: "Sarvam 105B",
 		image: false,
 		contextWindow: 128_000,
+		maxTokens: 128_000,
 		thinkingLevelMap: LEVELS.sarvam105b,
 		cost: inr(10, 25, 0.25),
 	},
@@ -84,6 +88,7 @@ const SEEDS: readonly Seed[] = [
 		name: "GLM 5.3",
 		image: false,
 		contextWindow: 1_048_576,
+		maxTokens: 131_072,
 		thinkingLevelMap: LEVELS.glm,
 		cost: inr(126, 390, 20),
 	},
@@ -92,6 +97,7 @@ const SEEDS: readonly Seed[] = [
 		name: "GLM 5.3 Flash",
 		image: true,
 		contextWindow: 1_048_576,
+		maxTokens: 131_072,
 		thinkingLevelMap: LEVELS.glm,
 		cost: inr(13.5, 45, 2.5),
 	},
@@ -100,6 +106,7 @@ const SEEDS: readonly Seed[] = [
 		name: "DeepSeek V4.1 Flash 1214",
 		image: true,
 		contextWindow: 1_048_576,
+		maxTokens: 384_000,
 		thinkingLevelMap: LEVELS.deepseek,
 		cost: inr(14, 55, 0.25),
 	},
@@ -108,6 +115,7 @@ const SEEDS: readonly Seed[] = [
 		name: "DeepSeek V4.1 Flash 1017",
 		image: true,
 		contextWindow: 1_048_576,
+		maxTokens: 384_000,
 		thinkingLevelMap: LEVELS.deepseek,
 		cost: inr(14, 55, 0.25),
 	},
@@ -116,6 +124,7 @@ const SEEDS: readonly Seed[] = [
 		name: "DeepSeek V4.1 Flash 1017 Interactive",
 		image: true,
 		contextWindow: 1_048_576,
+		maxTokens: 384_000,
 		thinkingLevelMap: LEVELS.deepseek,
 		cost: inr(25, 105, 0.5),
 	},
@@ -124,6 +133,7 @@ const SEEDS: readonly Seed[] = [
 		name: "Qwen 3.8 27B",
 		image: true,
 		contextWindow: 262_144,
+		maxTokens: 131_072,
 		thinkingLevelMap: LEVELS.qwen,
 		cost: inr(18, 230, 5),
 	},
@@ -132,6 +142,7 @@ const SEEDS: readonly Seed[] = [
 		name: "Gemma 4 31B",
 		image: true,
 		contextWindow: 262_144,
+		maxTokens: 32_768,
 		thinkingLevelMap: LEVELS.gemma,
 		cost: inr(35, 90, 10),
 		// Gemma 4 keeps its prompt cache per replica: the same `x-session-affinity` on every turn
@@ -157,7 +168,7 @@ function toModel(seed: Seed, baseUrl: string): SarvamModel {
 		input: seed.image ? ["text", "image"] : ["text"],
 		cost: seed.cost,
 		contextWindow: seed.contextWindow,
-		maxTokens: DEFAULT_MAX_TOKENS,
+		maxTokens: seed.maxTokens,
 		compat: { ...BASE_COMPAT, ...seed.compat },
 	};
 }

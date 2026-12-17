@@ -38,12 +38,25 @@ describe("seed catalog", () => {
 				provider: "sarvam",
 				api: "openai-completions",
 				baseUrl: "https://api.sarvam.ai/v2",
-				maxTokens: DEFAULT_MAX_TOKENS,
 				reasoning: true,
 			});
 			expect(model.compat).toMatchObject({ thinkingFormat: "openai", supportsReasoningEffort: true });
-			expect(model.maxTokens).toBeLessThan(model.contextWindow);
+			expect(model.maxTokens).toBeLessThanOrEqual(model.contextWindow);
 		}
+	});
+
+	// Full output limits from models.dev (checked 2026-12-17), so long reasoning reaches the answer.
+	it.each([
+		["sarvam-105b", 128_000],
+		["glm5.3", 131_072],
+		["glm5.3-flash", 131_072],
+		["deepseekv4.1-flash-1214", 384_000],
+		["deepseekv4.1-flash-1017", 384_000],
+		["deepseekv4.1-flash-1017-interactive", 384_000],
+		["qwen38-27b", 131_072],
+		["gemma4", 32_768],
+	])("caps %s output at its full limit", (id, cap) => {
+		expect(models.find((model) => model.id === id)?.maxTokens).toBe(cap);
 	});
 
 	// Rupee list prices per 1M tokens (docs.sarvam.ai pricing, 2026-12-17) at ₹94 per USD.

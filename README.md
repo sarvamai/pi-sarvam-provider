@@ -56,11 +56,13 @@ pi --model sarvam/glm5.3 "Summarise this repository"
 Pi sends the level as `reasoning_effort`, and `off` sends `none`. A level a model does not accept is not offered;
 Pi moves to the nearest one it does (Pi's default, `medium`, becomes `high` on the models without it).
 
-- GLM 5.3 and GLM 5.3 Flash always reason, so they have no `off`. On long tasks, GLM 5.3 at `max` can spend the whole
-  output cap on reasoning and return no answer; Pi's default (`medium`, sent as `high`) avoids that.
+- GLM 5.3 and GLM 5.3 Flash always reason, so they have no `off`. On long tasks, GLM 5.3 at `max` can reason for tens
+  of thousands of tokens more than at Pi's default (`medium`, sent as `high`), and reasoning is billed as output.
 - Qwen 3.8 27B reasons unless thinking is off; it has no effort levels, so its one "on" level is `high`.
 - Gemma 4 reasons only when a level is set; choose `off` for direct answers.
-- Every request carries a 32,768-token output cap. Reasoning counts toward it.
+- Each model's output cap is its full output limit (for example 131,072 on GLM 5.3 and 384,000 on DeepSeek V4.1
+  Flash), so long reasoning tasks are not cut off before the answer. Reasoning counts toward it, and Pi lowers the
+  cap to fit the context window when the prompt is long.
 
 Pi refreshes the list from the public `https://api.sarvam.ai/v2/models` listing, so a new serverless model appears
 without a package upgrade (it shows no price until a release adds one). The listing is fetched without your API key.
