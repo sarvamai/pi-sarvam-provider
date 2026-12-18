@@ -60,9 +60,10 @@ Pi moves to the nearest one it does (Pi's default, `medium`, becomes `high` on t
   of thousands of tokens more than at Pi's default (`medium`, sent as `high`), and reasoning is billed as output.
 - Qwen 3.8 27B reasons unless thinking is off; it has no effort levels, so its one "on" level is `high`.
 - Gemma 4 reasons only when a level is set; choose `off` for direct answers.
-- Each model's output cap is its full output limit (for example 131,072 on GLM 5.3 and 384,000 on DeepSeek V4.1
-  Flash), so long reasoning tasks are not cut off before the answer. Reasoning counts toward it, and Pi lowers the
-  cap to fit the context window when the prompt is long.
+- The output cap is 131,072 tokens on GLM 5.3, GLM 5.3 Flash and DeepSeek V4.1 Flash, so long reasoning tasks reach
+  the answer, and 32,768 on Sarvam 105B, Qwen 3.8 27B and Gemma 4, so a long prompt still fits their smaller windows. A model
+  the catalog does not describe gets a quarter of its window, at most 32,768. Reasoning counts
+  toward the cap. A very long reasoning task on Qwen 3.8 27B can use it up before the answer.
 
 Pi refreshes the list from the public `https://api.sarvam.ai/v2/models` listing, so a new serverless model appears
 without a package upgrade (it shows no price until a release adds one). The listing is fetched without your API key.

@@ -182,10 +182,7 @@ describe("chat requests", () => {
 		const { url, headers, payload } = await send("sarvam-105b", "low");
 		expect(url).toBe("https://api.sarvam.ai/v2/chat/completions");
 		expect(headers.get("authorization")).toBe("Bearer test-key");
-		expect(payload).toMatchObject({ model: "sarvam-105b", stream: true });
-		// The full 128,000 output limit equals Sarvam 105B's window, so Pi lowers it to leave room for the prompt.
-		expect(payload.max_completion_tokens).toBeGreaterThan(120_000);
-		expect(payload.max_completion_tokens).toBeLessThan(128_000);
+		expect(payload).toMatchObject({ model: "sarvam-105b", stream: true, max_completion_tokens: 32_768 });
 		expect((payload.messages as { role: string }[])[0]?.role).toBe("system");
 		expect(JSON.parse(JSON.stringify(payload))).not.toHaveProperty("prompt_cache_key");
 	});

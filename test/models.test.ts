@@ -41,21 +41,22 @@ describe("seed catalog", () => {
 				reasoning: true,
 			});
 			expect(model.compat).toMatchObject({ thinkingFormat: "openai", supportsReasoningEffort: true });
-			expect(model.maxTokens).toBeLessThanOrEqual(model.contextWindow);
+			expect(model.maxTokens).toBeLessThan(model.contextWindow / 2);
 		}
 	});
 
-	// Full output limits from models.dev (checked 2026-12-17), so long reasoning reaches the answer.
+	// 131,072 where long reasoning needs it and the 1M window leaves room; 32,768 elsewhere, so a long
+	// code prompt plus the cap stays inside the window.
 	it.each([
-		["sarvam-105b", 128_000],
+		["sarvam-105b", 32_768],
 		["glm5.3", 131_072],
 		["glm5.3-flash", 131_072],
-		["deepseekv4.1-flash-1214", 384_000],
-		["deepseekv4.1-flash-1017", 384_000],
-		["deepseekv4.1-flash-1017-interactive", 384_000],
-		["qwen38-27b", 131_072],
+		["deepseekv4.1-flash-1214", 131_072],
+		["deepseekv4.1-flash-1017", 131_072],
+		["deepseekv4.1-flash-1017-interactive", 131_072],
+		["qwen38-27b", 32_768],
 		["gemma4", 32_768],
-	])("caps %s output at its full limit", (id, cap) => {
+	])("caps %s output at %i", (id, cap) => {
 		expect(models.find((model) => model.id === id)?.maxTokens).toBe(cap);
 	});
 

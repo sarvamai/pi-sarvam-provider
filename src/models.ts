@@ -5,11 +5,13 @@ export const PROVIDER_NAME = "Sarvam AI";
 export const DEFAULT_BASE_URL = "https://api.sarvam.ai/v2";
 
 /**
- * `GET /v2/models` publishes no output cap. A catalog model sends its full output limit (models.dev,
- * checked 2026-12-17), so long reasoning is not cut off before the answer; Pi lowers it to fit the
- * window when the prompt is long. Sarvam's own defaults are small (`glm5.3` defaults to 2,048, and
- * reasoning counts toward it), so a cap is always sent. A model the catalog does not describe gets
- * a quarter of its window, at most this value.
+ * `GET /v2/models` publishes no output cap, and Sarvam's own defaults are small (`glm5.3` defaults to
+ * 2,048, and reasoning counts toward it), so a cap is always sent. Each catalog model's cap stays well
+ * below its window: Sarvam refuses a request whose real prompt tokens plus the cap exceed the window,
+ * and Pi lowers the cap only by an estimate of the prompt (about characters / 4), which code exceeds
+ * (1.1x to 3.8x measured). GLM 5.3 and DeepSeek get 131,072 for long reasoning (their windows are
+ * 1M tokens); Sarvam 105B, Qwen 3.8 and Gemma 4 get 32,768. A model the catalog does not describe gets a
+ * quarter of its window, at most this value.
  */
 export const DEFAULT_MAX_TOKENS = 32_768;
 
@@ -79,7 +81,7 @@ const SEEDS: readonly Seed[] = [
 		name: "Sarvam 105B",
 		image: false,
 		contextWindow: 128_000,
-		maxTokens: 128_000,
+		maxTokens: 32_768,
 		thinkingLevelMap: LEVELS.sarvam105b,
 		cost: inr(10, 25, 0.25),
 	},
@@ -106,7 +108,7 @@ const SEEDS: readonly Seed[] = [
 		name: "DeepSeek V4.1 Flash 1214",
 		image: true,
 		contextWindow: 1_048_576,
-		maxTokens: 384_000,
+		maxTokens: 131_072,
 		thinkingLevelMap: LEVELS.deepseek,
 		cost: inr(14, 55, 0.25),
 	},
@@ -115,7 +117,7 @@ const SEEDS: readonly Seed[] = [
 		name: "DeepSeek V4.1 Flash 1017",
 		image: true,
 		contextWindow: 1_048_576,
-		maxTokens: 384_000,
+		maxTokens: 131_072,
 		thinkingLevelMap: LEVELS.deepseek,
 		cost: inr(14, 55, 0.25),
 	},
@@ -124,7 +126,7 @@ const SEEDS: readonly Seed[] = [
 		name: "DeepSeek V4.1 Flash 1017 Interactive",
 		image: true,
 		contextWindow: 1_048_576,
-		maxTokens: 384_000,
+		maxTokens: 131_072,
 		thinkingLevelMap: LEVELS.deepseek,
 		cost: inr(25, 105, 0.5),
 	},
@@ -133,7 +135,7 @@ const SEEDS: readonly Seed[] = [
 		name: "Qwen 3.8 27B",
 		image: true,
 		contextWindow: 262_144,
-		maxTokens: 131_072,
+		maxTokens: 32_768,
 		thinkingLevelMap: LEVELS.qwen,
 		cost: inr(18, 230, 5),
 	},
