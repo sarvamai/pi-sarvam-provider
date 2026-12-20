@@ -1,0 +1,59 @@
+# Typecheck and unit tests against the oldest supported Pi release (the devDependency pin) and the
+# latest one, on pushes and PRs, and nightly against Pi's latest npm release to catch provider-API
+# drift early. No secrets and no calls to Sarvam: the unit tests use a recorded model listing.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (Pi ${{ matrix.pi }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        pi: ${{ fromJSON(github.event_name == 'schedule' && '["latest"]' || '["pinned", "latest"]') }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Use the latest Pi
+        if: matrix.pi == 'latest'
+        run: npm install --no-save @earendil-works/pi-ai@latest @earendil-works/pi-coding-agent@latest
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Package contents
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e '
+            const files = require("./pack.json")[0].files.map((f) => f.path).sort();
+            const want = ["CHANGELOG.md", "LICENSE", "README.md", "package.json", "src/index.ts", "src/models.ts"];
+            if (JSON.stringify(files) !== JSON.stringify(want)) { console.error(files); process.exit(1); }
+          '
